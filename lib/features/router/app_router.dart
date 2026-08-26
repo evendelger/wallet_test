@@ -1,13 +1,28 @@
+import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:wallet_test/features/auth/auth_repository.dart';
 import 'package:wallet_test/features/cards/card_issue_page.dart';
 import 'package:wallet_test/features/cards/cards_page.dart';
 import 'package:wallet_test/features/onboarding/onboarding_page.dart';
+import 'package:wallet_test/features/router/auth_change_notifier.dart';
+import 'package:wallet_test/features/router/cards_auth_redirect.dart';
 import 'package:wallet_test/features/wallet/wallet_page.dart';
 
 class AppRouter {
+  AppRouter() {
+    _authNotifier = AuthChangeNotifier(
+      auth: GetIt.instance<IAuthRepository>(),
+      router: router,
+    );
+  }
+
   late final GoRouter router = GoRouter(
     initialLocation: '/wallet',
+    redirect: (context, state) => cardsAuthRedirect(
+      state.uri,
+      GetIt.instance<IAuthRepository>().isAuthed,
+    ),
     routes: [
       GoRoute(
         path: '/wallet',
@@ -31,4 +46,11 @@ class AppRouter {
       ),
     ],
   );
+
+  late final AuthChangeNotifier _authNotifier;
+
+  void dispose() {
+    _authNotifier.dispose();
+    router.dispose();
+  }
 }

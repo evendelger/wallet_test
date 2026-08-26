@@ -82,6 +82,7 @@ void registerAppDependencies() {
   if (!sl.isRegistered<AppRouter>()) {
     sl.registerLazySingleton<AppRouter>(
       () => AppRouter(),
+      dispose: (router) => router.dispose(),
     );
   }
 }
