@@ -17,13 +17,13 @@ class HttpCall {
 }
 
 class HttpOutcome {
-  HttpOutcome(this.statusCode, {this.body = const {}});
+  HttpOutcome(this.statusCode, [this.body = const {}]);
 
   final int statusCode;
   final Map<String, dynamic> body;
 }
 
-class FakeHttpClientAdapter extends HttpClientAdapter {
+class FakeHttpClientAdapter implements HttpClientAdapter {
   FakeHttpClientAdapter(this.outcomes);
 
   final List<HttpOutcome> outcomes;
