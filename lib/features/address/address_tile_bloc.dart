@@ -26,16 +26,6 @@ class AddressTileState {
 
   final bool copied;
   final String? error;
-
-  AddressTileState copyWith({
-    bool? copied,
-    String? error,
-  }) {
-    return AddressTileState(
-      copied: copied ?? this.copied,
-      error: error,
-    );
-  }
 }
 
 class AddressTileBloc extends Bloc<AddressTileEvent, AddressTileState> {
@@ -59,14 +49,30 @@ class AddressTileBloc extends Bloc<AddressTileEvent, AddressTileState> {
     try {
       await _repository.copyAddress(event.address);
 
+      // Виджет мог быть размонтирован, пока шло копирование: emit после close()
+      // бросает StateError.
+      if (isClosed) {
+        return;
+      }
+
       emit(const AddressTileState(copied: true));
 
       _resetTimer?.cancel();
       _resetTimer = Timer(
         const Duration(milliseconds: 1500),
-        () => add(const ResetCopied()),
+        () {
+          if (isClosed) {
+            return;
+          }
+
+          add(const ResetCopied());
+        },
       );
     } catch (_) {
+      if (isClosed) {
+        return;
+      }
+
       emit(const AddressTileState(error: 'copy_failed'));
     }
   }
@@ -76,5 +82,13 @@ class AddressTileBloc extends Bloc<AddressTileEvent, AddressTileState> {
     Emitter<AddressTileState> emit,
   ) async {
     emit(const AddressTileState());
+  }
+
+  @override
+  Future<void> close() {
+    _resetTimer?.cancel();
+    _resetTimer = null;
+
+    return super.close();
   }
 }
